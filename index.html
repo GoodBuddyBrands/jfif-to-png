@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JFIF to PNG Converter</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 500px; margin: 40px auto; padding: 20px; text-align: center; }
+    input[type="file"] { margin: 20px 0; }
+    button { padding: 10px 20px; font-size: 16px; cursor: pointer; }
+    #status { margin-top: 15px; color: #555; }
+  </style>
+</head>
+<body>
+  <h1>JFIF → PNG</h1>
+  <p>Upload a .jfif / .jpg / .jpeg file. Conversion happens entirely in your browser.</p>
+  
+  <input type="file" id="fileInput" accept=".jfif,.jpg,.jpeg,image/jpeg">
+  <br>
+  <button id="convertBtn" disabled>Convert & Download PNG</button>
+  <div id="status"></div>
+
+  <script>
+    const fileInput = document.getElementById('fileInput');
+    const convertBtn = document.getElementById('convertBtn');
+    const status = document.getElementById('status');
+
+    let selectedFile = null;
+
+    fileInput.addEventListener('change', (e) => {
+      selectedFile = e.target.files[0];
+      convertBtn.disabled = !selectedFile;
+      status.textContent = selectedFile ? `Selected: ${selectedFile.name}` : '';
+    });
+
+    convertBtn.addEventListener('click', () => {
+      if (!selectedFile) return;
+
+      status.textContent = 'Converting…';
+      const img = new Image();
+      const url = URL.createObjectURL(selectedFile);
+
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = img.naturalWidth;
+        canvas.height = img.naturalHeight;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0);
+
+        canvas.toBlob((blob) => {
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = selectedFile.name.replace(/\.(jfif|jpe?g)$/i, '') + '.png';
+          a.click();
+          URL.revokeObjectURL(a.href);
+          URL.revokeObjectURL(url);
+          status.textContent = 'Done! PNG downloaded.';
+        }, 'image/png');
+      };
+
+      img.onerror = () => {
+        status.textContent = 'Error: Could not load the image.';
+        URL.revokeObjectURL(url);
+      };
+
+      img.src = url;
+    });
+  </script>
+</body>
+</html>
